@@ -42,6 +42,7 @@ JSON 里只有套餐、已用百分比、重置时间、额外 tokens 余量，�
 
 - 挂件自己每 15 分钟请 iOS 刷新一次，具体时间 iOS 说了算，不是实时的
 - 数据端有定时任务每 30 分钟跑一次 updater 并 push：
+- 数据无变化（套餐、已用百分比、重置时间、额外 tokens 都一样）时 updater 不重写文件、不推送，不会产生空提交。
   `python3 scripts/update_muse_usage.py --out data/muse_usage.json`
 - 离线时挂件显示上次缓存的数据，并标“缓存”
 

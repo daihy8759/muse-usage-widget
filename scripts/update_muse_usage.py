@@ -103,6 +103,18 @@ def main() -> int:
         **data,
     }
     p = Path(args.out)
+    # 数据无变化就不重写文件、不推送：只比较 updated_at 以外的字段
+    if p.exists():
+        try:
+            prev = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            prev = None
+        if isinstance(prev, dict):
+            prev_cmp = {k: v for k, v in prev.items() if k != "updated_at"}
+            new_cmp = {k: v for k, v in out.items() if k != "updated_at"}
+            if prev_cmp == new_cmp:
+                print("unchanged: " + json.dumps(new_cmp, ensure_ascii=False))
+                return 0
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=2))
