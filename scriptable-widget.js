@@ -1,18 +1,20 @@
 // ============================================================
 // Muse 用量挂件（Scriptable）v3 — 暖米白卡，重点修小尺寸
+// 改编自 Lu6618/muse-usage-widget 的 scriptable-widget.js（v3 原样，只改了 DATA_URL）
+// 数据源：你自己的仓库 daihy8759/muse-usage-widget
 // v2 的问题：小尺寸里双大数字 + 长行塞不下，字被裁。
 // v3：小尺寸只放一个大数字 + 短行，全部按小组件实宽 155pt 算过；
 // 底色改成暖米色，配用户壁纸（米白猫窝那张）。
 //
 // 数据源不变：只读 GitHub raw JSON
-// https://raw.githubusercontent.com/xiadasy/muse-usage-widget/main/data/muse_usage.json
+// https://raw.githubusercontent.com/daihy8759/muse-usage-widget/main/data/muse_usage.json
 // 由本机定时跑 subscription-status 生成并推送。
 //
 // 安装：Scriptable 里把旧脚本全文盖掉，命名 Muse 用量，
 // 长按桌面 -> + -> Scriptable -> 选这个脚本，选小尺寸。
 // ============================================================
 
-const DATA_URL = "https://raw.githubusercontent.com/xiadasy/muse-usage-widget/main/data/muse_usage.json";
+const DATA_URL = "https://raw.githubusercontent.com/daihy8759/muse-usage-widget/main/data/muse_usage.json";
 
 const TIMEOUT_SECONDS = 15;
 const CACHE_FILE = "muse-usage-cache.json";
