@@ -1,9 +1,10 @@
 // ============================================================
-// Muse 用量挂件（Scriptable）v3 — 暖米白卡，重点修小尺寸
+// Muse 用量挂件（Scriptable）v4 — 暖米白卡
 // 改编自 Lu6618/muse-usage-widget 的 scriptable-widget.js（v3 原样，只改了 DATA_URL）
 // 数据源：你自己的仓库 daihy8759/muse-usage-widget
-// v2 的问题：小尺寸里双大数字 + 长行塞不下，字被裁。
 // v3：小尺寸只放一个大数字 + 短行，全部按小组件实宽 155pt 算过；
+// v4：中尺寸（长方条，实高只有 155pt）旧版要 ~203pt，底部两行被裁掉显示不全；
+//     改紧凑版 138pt，重置和额外信息并成两行。大尺寸（345pt 高）不变。
 // 底色改成暖米色，配用户壁纸（米白猫窝那张）。
 //
 // 数据源不变：只读 GitHub raw JSON
@@ -11,7 +12,7 @@
 // 由本机定时跑 subscription-status 生成并推送。
 //
 // 安装：Scriptable 里把旧脚本全文盖掉，命名 Muse 用量，
-// 长按桌面 -> + -> Scriptable -> 选这个脚本，选小尺寸。
+// 长按桌面 -> + -> Scriptable -> 选这个脚本，小/中/大尺寸都行（中尺寸 v4 已修好）。
 // ============================================================
 
 const DATA_URL = "https://raw.githubusercontent.com/daihy8759/muse-usage-widget/main/data/muse_usage.json";
@@ -202,6 +203,11 @@ function buildSmall(j, isCached) {
 }
 
 // ---------- 中 / 大尺寸 ----------
+// 中尺寸实高只有 155pt：旧版 14+12 padding + 20 标题 + 10 + 49 数字 + 8 + 8 进度条
+// + 10 + 16 + 6 + 16 + 6 + 16 三行 + 12 页脚 ≈ 203pt，底部两行被裁掉，
+// 就是这次"长方条显示不全"的原因。v4 中尺寸改紧凑版：
+// 10+10 padding + 18 标题 + 6 + 42 数字 + 6 + 7 进度条 + 8 + 14 重置行 + 5 + 12 底部行 = 138pt，
+// 留 17pt 余量；大尺寸（345pt 高）保持原来的三行宽松版。
 function buildMedium(j, isCached, family) {
   const percentUsed = num(j?.percent_used, 0);
   const percentRemaining = Math.max(0, Math.min(100, 100 - percentUsed));
@@ -210,10 +216,11 @@ function buildMedium(j, isCached, family) {
   const extra = j?.additional_tokens || {};
   // 额外 tokens 只显示 "30B"，长串 "30B tokens left（已用 0%）" 会把行撑爆
   const extraShort = String(extra.left_label || "—").replace(/ tokens left/i, "");
+  const compact = family !== "large";
 
   const w = new ListWidget();
   w.backgroundColor = C.bg;
-  w.setPadding(14, 16, 12, 16);
+  w.setPadding(compact ? 10 : 14, 16, compact ? 10 : 12, 16);
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   w.url = "scriptable:///run/" + encodeURIComponent(Script.name());
 
@@ -221,12 +228,12 @@ function buildMedium(j, isCached, family) {
   top.layoutHorizontally();
   top.centerAlignContent();
   const title = top.addText("Muse 用量");
-  title.font = Font.boldSystemFont(17);
+  title.font = Font.boldSystemFont(compact ? 15 : 17);
   title.textColor = C.title;
   top.addSpacer();
   addPill(top, pill.text, pill.bg, pill.fg, 11);
 
-  w.addSpacer(10);
+  w.addSpacer(compact ? 6 : 10);
 
   const nums = w.addStack();
   nums.layoutHorizontally();
@@ -235,10 +242,10 @@ function buildMedium(j, isCached, family) {
   const left = nums.addStack();
   left.layoutVertically();
   const ll = left.addText("已用");
-  ll.font = Font.systemFont(12);
+  ll.font = Font.systemFont(compact ? 11 : 12);
   ll.textColor = C.label;
   const lv = left.addText(percentUsed + "%");
-  lv.font = Font.boldSystemFont(28);
+  lv.font = Font.boldSystemFont(compact ? 24 : 28);
   lv.textColor = C.title;
 
   nums.addSpacer();
@@ -246,30 +253,43 @@ function buildMedium(j, isCached, family) {
   const right = nums.addStack();
   right.layoutVertically();
   const rl = right.addText("剩余");
-  rl.font = Font.systemFont(12);
+  rl.font = Font.systemFont(compact ? 11 : 12);
   rl.textColor = C.label;
   rl.rightAlignText();
   const rv = right.addText(percentRemaining + "%");
-  rv.font = Font.boldSystemFont(28);
+  rv.font = Font.boldSystemFont(compact ? 24 : 28);
   rv.textColor = C.title;
   rv.rightAlignText();
 
-  w.addSpacer(8);
-  drawBar(w, ratio, family === "large" ? 320 : 290, 8);
+  w.addSpacer(compact ? 6 : 8);
+  drawBar(w, ratio, family === "large" ? 320 : 290, compact ? 7 : 8);
 
-  w.addSpacer(10);
-  iconRow(w, "timer", "剩余时间", countdownText(j?.resets_at));
-  w.addSpacer(6);
-  iconRow(w, "calendar", "重置时间", fmtResetDate(j?.resets_at || j?.resets_at_text));
-  w.addSpacer(6);
-  iconRow(w, "gift", "额外 tokens", extraShort);
+  if (compact) {
+    // 中尺寸：重置日期和倒计时并成一行，额外 tokens 和更新时间并成一行
+    w.addSpacer(8);
+    const r1 = w.addText("重置 " + fmtResetDate(j?.resets_at || j?.resets_at_text) + "（还剩 " + countdownText(j?.resets_at) + "）");
+    r1.font = Font.systemFont(11);
+    r1.textColor = C.label;
+    w.addSpacer(5);
+    const r2 = w.addText((j?.plan || "Free") + " · 额外 " + extraShort + " · 更新于 " + (fmtUpdated(j?.updated_at) || "—") + (isCached ? "（缓存）" : ""));
+    r2.font = Font.systemFont(10);
+    r2.textColor = C.footer;
+    w.addSpacer();
+  } else {
+    w.addSpacer(10);
+    iconRow(w, "timer", "剩余时间", countdownText(j?.resets_at));
+    w.addSpacer(6);
+    iconRow(w, "calendar", "重置时间", fmtResetDate(j?.resets_at || j?.resets_at_text));
+    w.addSpacer(6);
+    iconRow(w, "gift", "额外 tokens", extraShort);
 
-  w.addSpacer();
-  const foot = w.addText(
-    "套餐 " + (j?.plan || "Free") + " · 更新于 " + (fmtUpdated(j?.updated_at) || "—") + (isCached ? "（缓存）" : "")
-  );
-  foot.font = Font.systemFont(10);
-  foot.textColor = C.footer;
+    w.addSpacer();
+    const foot = w.addText(
+      "套餐 " + (j?.plan || "Free") + " · 更新于 " + (fmtUpdated(j?.updated_at) || "—") + (isCached ? "（缓存）" : "")
+    );
+    foot.font = Font.systemFont(10);
+    foot.textColor = C.footer;
+  }
   return w;
 }
 
