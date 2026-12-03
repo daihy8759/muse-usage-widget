@@ -35,7 +35,7 @@ JSON 里只有套餐、已用百分比、重置时间、额外 tokens 余量，�
 2. 新建脚本，粘贴 `scriptable-widget.js` 全文，命名 `Muse 用量`
 3. `DATA_URL` 已指向本仓库，无需再改：
    `https://raw.githubusercontent.com/daihy8759/muse-usage-widget/main/data/muse_usage.json`
-4. 长按桌面 → + → Scriptable → 选这个脚本，小号最好看，中/大号也支持
+4. 长按桌面 → + → Scriptable → 选这个脚本，小号最好看，中号（v4 已修好显示不全）/大号也支持
 5. 点挂件会在 Scriptable 里重新跑一次脚本（手动刷新）
 
 ## 自动更新
