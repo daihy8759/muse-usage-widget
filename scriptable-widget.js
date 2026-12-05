@@ -1,10 +1,12 @@
 // ============================================================
-// Muse 用量挂件（Scriptable）v4 — 暖米白卡
+// Muse 用量挂件（Scriptable）v5 — 暖米白卡
 // 改编自 Lu6618/muse-usage-widget 的 scriptable-widget.js（v3 原样，只改了 DATA_URL）
 // 数据源：你自己的仓库 daihy8759/muse-usage-widget
 // v3：小尺寸只放一个大数字 + 短行，全部按小组件实宽 155pt 算过；
 // v4：中尺寸（长方条，实高只有 155pt）旧版要 ~203pt，底部两行被裁掉显示不全；
 //     改紧凑版 138pt，重置和额外信息并成两行。大尺寸（345pt 高）不变。
+// v5：进度条填充块在 Stack 里默认居中，用量小时看起来从中间开始长；
+//     在填充后面加 spacer 把它顶到左边。
 // 底色改成暖米色，配用户壁纸（米白猫窝那张）。
 //
 // 数据源不变：只读 GitHub raw JSON
@@ -125,6 +127,10 @@ function drawBar(widget, ratio, width, height) {
   fill.size = new Size(Math.max(height, width * safe), height);
   fill.cornerRadius = height / 2;
   fill.backgroundColor = C.bar;
+  // Scriptable 的 Stack 默认把子元素居中，填充块是唯一子元素时，
+  // 用量小时（比如 4% 只有几 pt）会停在轨道中间，看起来像从中间开始长。
+  // 后面加一个弹性 spacer 把填充顶到左边。
+  bg.addSpacer();
 }
 
 function iconRow(parent, symbolName, label, value) {
