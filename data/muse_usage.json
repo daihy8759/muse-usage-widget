@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-19T01:25:31+08:00",
+  "updated_at": "2026-12-19T09:55:21+08:00",
   "source": "subscription-status",
   "plan": "Free",
-  "percent_used": 4,
+  "percent_used": 5,
   "resets_at": "2026-12-23T23:55:00+08:00",
   "resets_at_text": "12-23 23:55",
   "additional_tokens": {
