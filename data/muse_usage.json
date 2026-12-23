@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T23:55:23+08:00",
+  "updated_at": "2026-12-24T00:25:23+08:00",
   "source": "subscription-status",
   "plan": "Free",
-  "percent_used": 11,
-  "resets_at": null,
-  "resets_at_text": null,
+  "percent_used": 0,
+  "resets_at": "2026-12-30T23:55:00+08:00",
+  "resets_at_text": "12-30 23:55",
   "additional_tokens": {
     "percent_used": 0,
     "left_label": "1B tokens left"
